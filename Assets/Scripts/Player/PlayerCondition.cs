@@ -1,7 +1,12 @@
 using System;
 using UnityEngine;
 
-public class PlayerCondition : MonoBehaviour
+
+public interface IDamagable
+{
+    void TakePhysicalDamage(int damage);
+}
+public class PlayerCondition : MonoBehaviour, IDamagable
 {
     public UICondition uiCondition;
 
@@ -10,19 +15,19 @@ public class PlayerCondition : MonoBehaviour
     Condition stamina { get { return uiCondition.stamina; } }
 
     public float noHungerHealthDecay;
-    //public event Action onTakeDamage;
+    public event Action onTakeDamage;
 
     private void Update()
     {
         hunger.Subtract(hunger.passiveValue * Time.deltaTime);
         stamina.Add(stamina.passiveValue * Time.deltaTime);
 
-        if(hunger.curValue <= 0f)
+        if (hunger.curValue <= 0f)
         {
             health.Subtract(noHungerHealthDecay * Time.deltaTime);
         }
 
-        if(health.curValue < 0f)
+        if (health.curValue < 0f)
         {
             Die();
         }
@@ -42,4 +47,11 @@ public class PlayerCondition : MonoBehaviour
     {
         Debug.Log("플레이어가 죽었다.");
     }
+
+    public void TakePhysicalDamage(int damage)
+    {
+        health.Subtract(damage);
+        onTakeDamage?.Invoke();
+    }
+
 }
